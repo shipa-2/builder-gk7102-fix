@@ -1,0 +1,23 @@
+#!/bin/sh
+
+set_gpio() {
+	[ "$2" -eq 1 ] && gpio set $1 || gpio clear $1
+	sleep 1
+}
+
+# Common GK7102 / GK7102S boards: RTL8188FTV (0bda:f179), Wi-Fi power/reset on GPIO9
+if [ "$1" = "rtl8xxxu-gk7102" ]; then
+	set_gpio 9 0
+	modprobe mac80211
+	modprobe rtl8xxxu
+	exit 0
+fi
+
+# Legacy vendor 8188fu package (optional)
+if [ "$1" = "rtl8188fu-gk7102" ] || [ "$1" = "rtl8188eu-gk7102" ]; then
+	set_gpio 9 0
+	modprobe 8188fu
+	exit 0
+fi
+
+exit 1
